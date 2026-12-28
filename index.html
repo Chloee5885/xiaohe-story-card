@@ -1,1 +1,617 @@
-<待本地HTML>
+<!DOCTYPE html>
+<html lang="zh-CN" data-canvas-width="390" data-canvas-height="844" style="width:390px;height:844px;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="杭州小河直街数字故事卡：沿运河走过三个点位，看完故事、就近盖章，集齐三枚可选择专属精灵并生成打卡海报。">
+<title>小河入屏 · 数字故事卡</title>
+<script src="https://fastly.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  @font-face{
+    font-family:"LXGW WenKai GB";
+    src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/lxgw-wenkai-gb/lxgwwenkaigb-regular.ttf") format("truetype");
+    font-weight:400; font-style:normal;
+  }
+  @font-face{
+    font-family:"LXGW WenKai GB";
+    src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/lxgw-wenkai-gb/lxgwwenkaigb-medium.ttf") format("truetype");
+    font-weight:500; font-style:normal;
+  }
+  :root{
+    --ink:#2b3330;
+    --ink-soft:#5a6561;
+    --paper:#f6f1e7;
+    --paper-2:#efe7d7;
+    --teal:#3f6b62;
+    --teal-deep:#2c4f48;
+    --gold:#b98a3d;
+    --line:#d9cfba;
+    --red:#a8453a;
+    --radius:18px;
+    --shadow:0 6px 20px rgba(43,51,48,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"LXGW WenKai GB","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#eef0ea 0%,#e6e2d5 100%);
+    color:var(--ink);
+    min-height:100%;
+  }
+  #app{max-width:520px;margin:0 auto;min-height:100%;padding:0 0 96px;}
+
+  .topbar{padding:22px 20px 8px;}
+  .brand{font-size:13px;letter-spacing:.28em;color:var(--teal);font-weight:600;}
+  .title{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:.02em;}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+
+  .progress-card{margin:16px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+  .progress-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-soft);}
+  .progress-row b{color:var(--teal-deep);}
+  .stamp-dots{display:flex;gap:12px;margin-top:12px;}
+  .dot{flex:1;text-align:center;}
+  .dot .circle{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;color:#c9bf9f;background:var(--paper-2);}
+  .dot.on .circle{border:2px solid var(--teal);background:var(--teal);color:#fff;box-shadow:0 0 0 4px rgba(63,107,98,.15);}
+  .dot small{display:block;margin-top:6px;font-size:11px;color:var(--ink-soft);}
+
+  .list{padding:0 20px;display:flex;flex-direction:column;gap:14px;}
+  .p-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .p-head{display:flex;gap:14px;padding:16px;}
+  .p-num{width:48px;height:48px;border-radius:14px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--teal-deep);font-size:18px;flex-shrink:0;}
+  .p-info h3{font-size:17px;font-weight:700;}
+  .p-info .tag{display:inline-block;margin-top:4px;font-size:12px;color:var(--gold);}
+  .p-info .shop{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .p-info .shop a{color:inherit;text-decoration:none;}
+  .p-info .shop a:hover{color:var(--teal);}
+  .p-info p{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+  .p-actions{display:flex;align-items:center;justify-content:space-between;padding:0 16px 16px;}
+  .status-pill{font-size:12px;padding:5px 10px;border-radius:999px;}
+  .status-pill.locked{background:#f1ecdf;color:var(--ink-soft);}
+  .status-pill.done{background:#e3efe9;color:var(--teal-deep);}
+  .btn{border:none;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-ghost{background:transparent;color:var(--teal-deep);border:1px solid var(--teal);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+  .back{display:inline-flex;align-items:center;gap:6px;margin:18px 20px 0;font-size:14px;color:var(--teal-deep);cursor:pointer;background:none;border:none;}
+  .detail-hero{margin:14px 20px;border-radius:var(--radius);overflow:hidden;position:relative;height:180px;background:var(--paper-2);}
+  .detail-hero img{width:100%;height:100%;object-fit:cover;display:block;}
+  .detail-hero .h-tag{position:absolute;left:16px;bottom:14px;color:#f3ead6;font-size:13px;letter-spacing:.1em;text-shadow:0 1px 4px rgba(0,0,0,.4);}
+  .body-card{margin:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .body-card h2{font-size:19px;font-weight:800;}
+  .body-card .sub{font-size:13px;color:var(--gold);margin-top:4px;}
+  .body-card p{font-size:15px;line-height:1.8;margin-top:12px;color:var(--ink);}
+
+  .video-box{margin:14px 20px;border-radius:var(--radius);background:#1f2a27;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e9e2cf;gap:8px;text-decoration:none;overflow:hidden;}
+  .video-box .play{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .video-box .v-title{font-size:13px;font-weight:600;}
+  .video-box span{font-size:12px;opacity:.8;}
+  .video-box video{width:100%;height:100%;object-fit:cover;display:block;}
+  .video-box.pending{background:var(--paper-2);color:var(--ink-soft);border:1px dashed var(--line);}
+  .video-box.pending .play{background:rgba(63,107,98,.12);color:var(--teal);}
+
+  .loc-card{margin:14px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);padding:16px;}
+  .loc-line{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-top:6px;}
+  .loc-line b{color:var(--ink);}
+  .loc-dist{font-size:13px;margin-top:8px;}
+  .loc-dist.ok{color:var(--teal-deep);font-weight:600;}
+  .loc-dist.far{color:var(--red);font-weight:600;}
+  .loc-error{font-size:13px;color:var(--red);margin-top:8px;line-height:1.6;}
+  .loc-hint{font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.6;}
+  .loc-retry{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px dashed var(--teal);background:#fff;color:var(--teal-deep);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+
+  .footer-actions{margin:20px 20px;display:flex;flex-direction:column;gap:10px;}
+  .btn-block{width:100%;padding:15px;font-size:15px;border-radius:14px;}
+
+  .choose-head{padding:20px 20px 4px;}
+  .choose-head h2{font-size:22px;font-weight:800;}
+  .choose-head p{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+  .nick-wrap{margin:16px 20px 0;}
+  .nick-wrap label{font-size:13px;color:var(--ink-soft);}
+  .nick-input{width:100%;margin-top:8px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fff;outline:none;}
+  .nick-input:focus{border-color:var(--teal);}
+  .choose-grid{padding:16px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .sprite-card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 12px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;}
+  .sprite-card:active{transform:scale(.97);}
+  .sprite-card.sel{border-color:var(--gold);background:#fdf8ee;}
+  .sprite-card.disabled{opacity:.5;cursor:not-allowed;}
+  .sprite-avatar{width:92px;height:92px;margin:0 auto;border-radius:50%;background:var(--paper-2);display:flex;align-items:center;justify-content:center;}
+  .sprite-avatar svg{width:78px;height:78px;}
+  .sprite-card h3{font-size:15px;font-weight:700;margin-top:10px;}
+  .sprite-card .s-title{font-size:11px;color:var(--gold);margin-top:2px;letter-spacing:.05em;}
+  .sprite-card .s-desc{font-size:11px;color:var(--ink-soft);margin-top:6px;line-height:1.5;}
+  .sprite-card .check{display:none;margin-top:8px;font-size:12px;color:var(--teal-deep);font-weight:700;}
+  .sprite-card.sel .check{display:block;}
+
+  .progress-strip{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);}
+  .progress-strip .p-track{height:4px;background:var(--paper-2);}
+  .progress-strip .p-fill{height:100%;background:var(--teal);transition:width .4s ease;}
+  .progress-strip .p-meta{display:flex;justify-content:space-between;padding:8px 20px;font-size:12px;color:var(--ink-soft);}
+  .progress-strip .p-meta b{color:var(--teal-deep);}
+
+  .poster-wrap{padding:16px 20px 0;}
+  .poster{position:relative;border-radius:26px;padding:28px 22px 22px;background:linear-gradient(165deg,#2c4f48 0%,#24443d 55%,#1c3631 100%);color:#f3ead6;box-shadow:0 12px 30px rgba(28,54,49,.30);overflow:hidden;}
+  .poster::before{content:"";position:absolute;inset:10px;border:1px solid rgba(185,138,61,.45);border-radius:18px;pointer-events:none;}
+  .poster .p-brand{font-size:11px;letter-spacing:.32em;color:#c9b88a;text-align:center;}
+  .poster .p-badge{margin:14px auto 0;width:fit-content;background:rgba(185,138,61,.18);border:1px solid var(--gold);color:#e9c98a;font-size:12px;padding:6px 14px;border-radius:999px;letter-spacing:.08em;}
+  .poster .p-sprite-ring{width:132px;height:132px;margin:20px auto 0;border-radius:50%;background:rgba(246,241,231,.10);border:1px dashed rgba(243,234,214,.35);display:flex;align-items:center;justify-content:center;}
+  .poster .p-sprite-ring svg{width:108px;height:108px;}
+  .poster .p-nick{text-align:center;font-size:20px;font-weight:800;margin-top:16px;}
+  .poster .p-title{text-align:center;font-size:13px;color:#c9b88a;margin-top:4px;letter-spacing:.12em;}
+  .poster .p-stamps{display:flex;gap:10px;margin:20px 0 6px;}
+  .p-stamp{flex:1;text-align:center;}
+  .p-stamp .stamp-circle{width:52px;height:52px;margin:0 auto;border-radius:50%;border:2px solid rgba(233,201,138,.7);display:flex;align-items:center;justify-content:center;font-size:18px;color:#e9c98a;background:rgba(185,138,61,.12);}
+  .p-stamp small{display:block;font-size:10px;color:#cbbf9f;margin-top:6px;line-height:1.4;}
+  .poster .p-meta{margin-top:16px;border-top:1px solid rgba(201,184,138,.25);padding-top:14px;text-align:center;font-size:12px;color:#cbbf9f;line-height:1.8;}
+  .poster .p-slogan{text-align:center;font-size:13px;color:#e9c98a;margin-top:10px;letter-spacing:.06em;}
+  .poster .p-code{margin-top:16px;background:rgba(246,241,231,.08);border-radius:14px;padding:16px;text-align:center;}
+  .poster .p-code img{width:84px;height:84px;margin:0 auto;border-radius:8px;display:block;}
+  .poster .p-code p{margin-top:10px;font-size:11px;color:#cbbf9f;}
+  .poster .p-empty{text-align:center;color:#cbbf9f;font-size:13px;line-height:1.8;margin-top:18px;}
+
+  .reel-card{margin:14px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;}
+  .reel-card .r-platform{font-size:12px;color:var(--gold);font-weight:600;}
+  .reel-card h3{font-size:15px;font-weight:700;margin-top:2px;}
+  .reel-card p{font-size:12px;color:var(--ink-soft);line-height:1.6;margin-top:4px;}
+  .reel-card a{font-size:13px;color:var(--teal);margin-top:6px;text-decoration:none;font-weight:600;}
+  .reel-note{margin:14px 20px;font-size:12px;color:var(--ink-soft);line-height:1.7;}
+
+  .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:80%;text-align:center;line-height:1.5;}
+  .toast.show{opacity:.95;}
+  .note{margin:10px 20px;font-size:11px;color:var(--ink-soft);line-height:1.6;text-align:center;}
+  .reel-loading{margin:14px 20px;font-size:13px;color:var(--ink-soft);text-align:center;padding:20px 0;}
+  .reel-loading.hide{display:none;}
+
+  .rules-link{display:block;margin:14px 20px 0;font-size:12px;color:var(--teal);text-decoration:none;font-weight:600;}
+  .modal-mask{position:fixed;inset:0;background:rgba(43,51,48,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;}
+  .modal{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 28px;max-height:70vh;overflow:auto;}
+  .modal h3{font-size:18px;font-weight:800;}
+  .modal ol{margin:12px 0 0 18px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--ink-soft);line-height:1.7;}
+  .modal .modal-close{margin-top:18px;width:100%;}
+
+  @media (min-width:760px){
+    #app{max-width:720px;}
+    .choose-grid{grid-template-columns:1fr 1fr 1fr 1fr;}
+  }
+</style>
+</head>
+<body style="width:390px;height:844px;">
+<div id="app" data-canvas-root style="width:390px;height:844px;"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RADIUS = 100;
+
+const POINTS = [
+  {
+    id:0, num:"01", name:"河埠码头站", tag:"运河旧事",
+    shop:"泮芳春煎饺(小河直街店)", addr:"小河路42号",
+    lng:120.136362, lat:30.306652,
+    mapUrl:"https://uri.amap.com/marker?position=120.136362,30.306652&name=河埠码头站",
+    title:"一条河，怎么养活一条街？",
+    sub:"河埠上的三句话",
+    story:"京杭大运河、小河、余杭塘河在这儿拧成一股。水路一通，街市就长出来了：船靠岸、货上岸、船工歇脚、店铺进货，一条街的饭碗都系在这条水上。明清时这里靠水吃水，清末民初已是正经的商业街——“一河两街”，临河设埠，房子多是“下店上宅”。主街至今约 360 米，格局没散，所以有人叫它“最后的运河人家”。",
+    img:"assets/p1.jpg",
+    videoUrl:""
+  },
+  {
+    id:1, num:"02", name:"老民居匠铺站", tag:"市井轶事",
+    shop:"知味观1913(小河直街分店)", addr:"小河直街49号",
+    lng:120.135448, lat:30.307481,
+    mapUrl:"https://uri.amap.com/marker?position=120.135448,30.307481&name=老民居匠铺站",
+    title:"谁还住在这条街上？",
+    sub:"台阶上的一个下午",
+    story:"往巷子里走，抬头是晾着的衣服，低头是门口一排盆栽——这些不是布景，是有人真在过日子。“下店上宅”到今天还在用：楼下开门做生意，楼上就是自家。河埠石阶也没退休，洗菜、晒被、傍晚乘凉，都还在这几级台阶上。2008 年街区做综合保护，原住民回迁，次年开街——没把人清走，街才还活着。",
+    img:"assets/p2.jpg",
+    videoUrl:""
+  },
+  {
+    id:2, num:"03", name:"老街巷口站", tag:"变迁故事",
+    shop:"陈文鼎·珍珠奶茶(拱墅小河直街店)", addr:"小河直街48号",
+    lng:120.134723, lat:30.308299,
+    mapUrl:"https://uri.amap.com/marker?position=120.134723,30.308299&name=老街巷口站",
+    title:"老街怎么长出新的日常？",
+    sub:"临河卡座的十五秒",
+    story:"2007 年，街区改造启动，进了运河综合保护二期的重点项目。一期护遗存（姚宅、酱园、临河井、孵坊），二期转文创，三期加手作体验和餐饮。老房子里现在开着咖啡、手作和书店，全街陆续引进上百家新业态。2022 年 10 月小河公园开放，河岸跟街区连成一片。于是同一段水边，居民晒太阳，游客喝咖啡，两种日常挤在一起。",
+    img:"assets/p3.jpg",
+    videoUrl:""
+  }
+];
+
+const REELS = [
+  { platform:"B 站 · 15′05″", title:"小白Ethan杭州【小河直街】值得一逛吗", desc:"桥西历史街区、拱宸桥与运河，08:42 起漫步小河直街。B 站不允许第三方直接内嵌，点开跳转站内播放。", url:"https://www.bilibili.com/video/BV1mKdNYzEFm/" },
+  { platform:"抖音 · 11 秒竖版", title:"街景速览", desc:"短片段先看一眼街区面貌；竖版构图，与故事页影像比例一致。", url:"https://v.douyin.com/pSXG4rSQ1rk/" },
+  { platform:"B 站 · 参赛短片", title:"小河直街 · 烟火新生", desc:"2025“外研社·国才杯”短视频大赛作品，可对照叙事与节奏。", url:"https://www.bilibili.com/video/BV1AfxjzMESE/" },
+  { platform:"B 站 · CGTN", title:"外国人看中国文明", desc:"突尼斯博主视角，看历史建筑与古今碰撞，适合当作深度游客参照。", url:"https://www.bilibili.com/video/BV1Zi421Q7M1/" },
+  { platform:"潮新闻 · 2024-06-06", title:"脉动大运河②丨小河直街“繁花”盛开", desc:"青石古巷、黛瓦白墙，加簪花、手作、围炉煮茶这些新风尚，第三页“新日常”的实拍版。", url:"https://tidenews.com.cn/video_detail.html?id=2814330" }
+];
+
+const SPRITES = {
+  boat:{ name:"运河小船灵", title:"水巷探索家", desc:"沿水巷出发，带你听漕运旧事",
+    svg:`<svg viewBox="0 0 120 120"><path d="M15 92 Q30 84 45 92 T75 92 T105 92" stroke="#6fa8c7" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15 103 Q30 95 45 103 T75 103 T105 103" stroke="#9cc7dd" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 74 L92 74 L84 90 L36 90 Z" fill="#b98a3d"/><rect x="50" y="46" width="20" height="28" rx="4" fill="#3f6b62"/><rect x="59" y="30" width="3" height="18" fill="#2c4f48"/><circle cx="55" cy="58" r="2.5" fill="#fff"/><circle cx="65" cy="58" r="2.5" fill="#fff"/><path d="M55 65 Q60 68 65 65" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>` },
+  cat:{ name:"老街猫阿巷", title:"老街收藏家", desc:"陪你走过旧宅门，收集市井轶事",
+    svg:`<svg viewBox="0 0 120 120"><path d="M34 40 L30 18 L50 30 Z" fill="#d99a5b"/><path d="M86 40 L90 18 L70 30 Z" fill="#d99a5b"/><path d="M36 36 L34 24 L46 30 Z" fill="#f2d3c0"/><path d="M84 36 L86 24 L74 30 Z" fill="#f2d3c0"/><circle cx="60" cy="58" r="30" fill="#e8b98a"/><circle cx="50" cy="56" r="3" fill="#2b3330"/><circle cx="70" cy="56" r="3" fill="#2b3330"/><path d="M58 64 L62 64 L60 67 Z" fill="#a8453a"/><path d="M60 67 Q56 71 52 69 M60 67 Q64 71 68 69" stroke="#2b3330" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M30 60 L44 61 M30 66 L44 64 M90 60 L76 61 M90 66 L76 64" stroke="#c98a55" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="60" cy="98" rx="22" ry="12" fill="#e8b98a"/></svg>` },
+  sprite:{ name:"小河精灵", title:"城市记忆官", desc:"记录这里的新与旧，守护街巷记忆",
+    svg:`<svg viewBox="0 0 120 120"><path d="M60 18 C60 18 34 50 34 74 A26 26 0 0 0 86 74 C86 50 60 18 60 18 Z" fill="#7fae8e"/><ellipse cx="50" cy="66" rx="6" ry="9" fill="#b7d8c3" opacity=".8"/><path d="M60 22 Q74 12 80 22 Q70 30 60 22 Z" fill="#5d9371"/><circle cx="52" cy="70" r="3" fill="#2b3330"/><circle cx="68" cy="70" r="3" fill="#2b3330"/><path d="M54 80 Q60 85 66 80" stroke="#2b3330" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+  guide:{ name:"数字故事官", title:"数字打卡队长", desc:"手持印章，陪你完成城市探索",
+    svg:`<svg viewBox="0 0 120 120"><path d="M42 34 L60 18 L78 34 Z" fill="#b98a3d"/><rect x="38" y="33" width="44" height="6" rx="3" fill="#2c4f48"/><circle cx="60" cy="54" r="20" fill="#f0d3b6"/><circle cx="53" cy="53" r="2.5" fill="#2b3330"/><circle cx="67" cy="53" r="2.5" fill="#2b3330"/><path d="M55 61 Q60 65 65 61" stroke="#2b3330" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="42" y="74" width="36" height="26" rx="8" fill="#2c4f48"/><rect x="78" y="60" width="12" height="12" rx="2" fill="#a8453a"/><rect x="80" y="52" width="8" height="8" fill="#b98a3d"/></svg>` }
+};
+const SPRITE_KEYS = Object.keys(SPRITES);
+
+const LS_KEY = "xiaohe_stamps_v1";
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const o = JSON.parse(raw); return {
+      stamps:o.stamps||[false,false,false], loc:o.loc||null,
+      sprite:o.sprite||null, nickname:o.nickname||""
+    }; }
+  }catch(e){}
+  return { stamps:[false,false,false], loc:null, sprite:null, nickname:"" };
+}
+let state = loadState();
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+function gcj02ToWgs84(lng,lat){
+  const PI=Math.PI, a=6378245.0, ee=0.00669342162296594323;
+  function tLat(x,y){
+    let r=-100.0+2.0*x+3.0*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));
+    r+=(20.0*Math.sin(6.0*x*PI)+20.0*Math.sin(2.0*x*PI))*2.0/3.0;
+    r+=(20.0*Math.sin(y*PI)+40.0*Math.sin(y/3.0*PI))*2.0/3.0;
+    r+=(160.0*Math.sin(y/12.0*PI)+320*Math.sin(y*PI/30.0))*2.0/3.0;
+    return r;
+  }
+  function tLng(x,y){
+    let r=300.0+x+2.0*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));
+    r+=(20.0*Math.sin(6.0*x*PI)+20.0*Math.sin(2.0*x*PI))*2.0/3.0;
+    r+=(20.0*Math.sin(x*PI)+40.0*Math.sin(x/3.0*PI))*2.0/3.0;
+    r+=(150.0*Math.sin(x/12.0*PI)+300.0*Math.sin(x/30.0*PI))*2.0/3.0;
+    return r;
+  }
+  let dLat=tLat(lng-105.0,lat-35.0), dLng=tLng(lng-105.0,lat-35.0);
+  const rad=lat/180*PI; let magic=Math.sin(rad); magic=1-ee*magic*magic;
+  const sm=Math.sqrt(magic);
+  dLat=(dLat*180.0)/((a*(1-ee))/(magic*sm)*PI);
+  dLng=(dLng*180.0)/(a/sm*Math.cos(rad)*PI);
+  return { lng:lng-dLng, lat:lat-dLat };
+}
+
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371000, toR=d=>d*Math.PI/180;
+  const dLat=toR(lat2-lat1), dLng=toR(lng2-lng1);
+  const a=Math.sin(dLat/2)**2 + Math.cos(toR(lat1))*Math.cos(toR(lat2))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function fmtDist(m){ return m>=1000 ? (m/1000).toFixed(1)+" 公里" : Math.round(m)+" 米"; }
+function todayStr(){
+  const d=new Date();
+  const m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${d.getFullYear()}.${m}.${day}`;
+}
+
+function getLocation(){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation){ reject(new Error("当前浏览器不支持定位")); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos=>resolve({lat:pos.coords.latitude, lng:pos.coords.longitude}),
+      err=>{
+        if(err.code===1) reject(new Error("定位权限被拒绝，请在浏览器设置中允许定位后重试"));
+        else if(err.code===3) reject(new Error("定位超时，请走到开阔处重试"));
+        else reject(new Error("定位失败，请检查网络后重试"));
+      },
+      { enableHighAccuracy:true, timeout:10000, maximumAge:0 }
+    );
+  });
+}
+
+function openRules(){
+  let mask=document.createElement("div");
+  mask.className="modal-mask"; mask.id="rulesMask";
+  mask.innerHTML=`
+    <div class="modal" role="dialog" aria-modal="true" aria-label="玩法说明">
+      <h3>怎么玩</h3>
+      <ol>
+        <li>沿运河依次走到三个点位，点开对应故事读完介绍。</li>
+        <li>到达点位约 ${RADIUS} 米范围内，点击「定位并盖本站印章」。</li>
+        <li>集齐三枚印章后，回到本页选择专属精灵，填写昵称生成打卡海报。</li>
+        <li>进度与昵称只保存在本机浏览器，清除缓存前记得保存海报。</li>
+      </ol>
+      <button class="btn btn-primary btn-block modal-close" onclick="closeRules()">我知道了</button>
+    </div>`;
+  mask.addEventListener("click",e=>{ if(e.target===mask) closeRules(); });
+  document.body.appendChild(mask);
+}
+function closeRules(){ const m=document.getElementById("rulesMask"); if(m) m.remove(); }
+
+function route(){
+  const h=location.hash||"#/home";
+  if(h.startsWith("#/point/")){ renderPoint(parseInt(h.split("/")[2],10)); }
+  else if(h==="#/choose"){ renderChoose(); }
+  else if(h==="#/poster"){ renderPoster(); }
+  else if(h==="#/reel"){ renderReel(); }
+  else{ renderHome(); }
+}
+
+function renderHome(){
+  const app=document.getElementById("app");
+  const done=state.stamps.filter(Boolean).length;
+  const all=state.stamps.every(Boolean);
+  const dots=POINTS.map(p=>`
+    <div class="dot ${state.stamps[p.id]?"on":""}">
+      <div class="circle">${state.stamps[p.id]?"✓":"章"}</div>
+      <small>${p.tag}</small>
+    </div>`).join("");
+
+  const cards=POINTS.map(p=>`
+    <div class="p-card">
+      <div class="p-head">
+        <div class="p-num">${p.num}</div>
+        <div class="p-info">
+          <h3>${p.name}</h3>
+          <span class="tag">${p.tag}</span>
+          <div class="shop">📍 <a href="${p.mapUrl}" target="_blank" rel="noopener" aria-label="导航到 ${p.name}">${p.shop} · ${p.addr}</a></div>
+          <p>${p.title}</p>
+        </div>
+      </div>
+      <div class="p-actions">
+        <span class="status-pill ${state.stamps[p.id]?"done":"locked"}">${state.stamps[p.id]?"已盖章":"未盖章"}</span>
+        <button class="btn btn-ghost" onclick="location.hash='#/point/${p.id}'">进入故事</button>
+      </div>
+    </div>`).join("");
+
+  app.innerHTML=`
+    <div class="topbar">
+      <div class="brand">小河入屏 · 数字故事卡</div>
+      <div class="title">带着故事打卡</div>
+      <div class="subtitle">沿运河走过三个点位，看完故事、就近盖章，顺序自由；集齐三枚可选择专属精灵并生成打卡海报。</div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-row"><span>集章进度</span><b>${done} / 3 枚</b></div>
+      <div class="stamp-dots">${dots}</div>
+    </div>
+
+    <div class="list">${cards}</div>
+
+    <div class="footer-actions">
+      <button class="btn btn-primary btn-block" ${all?"":"disabled"} onclick="location.hash='#/choose'">${all?"选择精灵 · 生成海报":"还差印章 · 集齐后生成海报"}</button>
+      <button class="btn btn-ghost btn-block" onclick="location.hash='#/reel'">实拍影像合集</button>
+    </div>
+    <a class="rules-link" href="javascript:void(0)" onclick="openRules()">玩法说明 ↗</a>
+    <p class="note">集章需到达点位 ${RADIUS} 米范围内，定位用于就近核验；进度仅保存在本机浏览器。</p>
+  `;
+}
+
+function renderPoint(i, locErr){
+  const p=POINTS[i];
+  if(!p){ location.hash="#/home"; return; }
+  const done=state.stamps[p.id];
+  const loc=state.loc;
+  let distHtml="";
+  if(loc){
+    const target=gcj02ToWgs84(p.lng,p.lat);
+    const d=haversine(loc.lat,loc.lng,target.lat,target.lng);
+    const ok=d<=RADIUS;
+    distHtml=`<div class="loc-dist ${ok?"ok":"far"}">与本站距离：${fmtDist(d)} ${ok?"· 已在打卡范围内":"· 请走近点位后再盖章"}</div>`;
+  }
+  const errHtml=locErr
+    ? `<div class="loc-error">⚠ ${locErr}</div><button class="loc-retry" id="locRetry">📍 重新获取定位</button>`
+    : "";
+  const doneCount=state.stamps.filter(Boolean).length;
+  const app=document.getElementById("app");
+  const videoBox=p.videoUrl
+    ? `<div class="video-box"><video src="${p.videoUrl}" controls autoplay muted loop playsinline></video></div>`
+    : `<div class="video-box pending">
+        <div class="play">▶</div>
+        <div class="v-title">AIGC 影像</div>
+        <span>${p.sub} · 影像正在筹备，可先看下方实拍合集</span>
+      </div>`;
+  app.innerHTML=`
+    <button class="back" onclick="location.hash='#/home'">← 返回目录</button>
+
+    <div class="detail-hero"><img src="${p.img}" alt="${p.name} · ${p.tag}" loading="lazy"><div class="h-tag">${p.num} · ${p.tag}</div></div>
+
+    <div class="body-card">
+      <h2>${p.title}</h2>
+      <div class="sub">${p.name} · ${p.shop}</div>
+      <p>${p.story}</p>
+    </div>
+
+    ${videoBox}
+
+    <div class="loc-card">
+      <div class="loc-line"><span>当前定位</span><b>${loc?("已获取"):"未获取"}</b></div>
+      ${loc?`<div class="loc-line"><span>坐标</span><b>${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</b></div>`:""}
+      ${distHtml}
+      ${errHtml}
+      <div class="loc-hint">盖章前会再次获取定位；仅当你到达点位约 ${RADIUS} 米范围内，印章才可盖上。</div>
+    </div>
+
+    <div class="footer-actions">
+      ${done
+        ? `<button class="btn btn-primary btn-block" disabled>本站印章已盖好 ✓</button>`
+        : `<button class="btn btn-primary btn-block" id="stampBtn">📍 定位并盖本站印章</button>`}
+      <a class="btn btn-ghost btn-block" href="${p.mapUrl}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">导航到点位 ↗</a>
+    </div>
+
+    <div class="progress-strip" aria-label="集章进度">
+      <div class="p-track"><div class="p-fill" style="width:${doneCount/3*100}%"></div></div>
+      <div class="p-meta"><span>当前进度 <b>${doneCount} / 3</b></span><span>第 ${p.num} 站 · ${p.tag}</span></div>
+    </div>
+  `;
+
+  if(!done){ document.getElementById("stampBtn").addEventListener("click",()=>stamp(p)); }
+  const retry=document.getElementById("locRetry");
+  if(retry){ retry.addEventListener("click",()=>stamp(p)); }
+}
+
+async function stamp(p){
+  const btn=document.getElementById("stampBtn");
+  btn.disabled=true; btn.textContent="定位中…";
+  try{
+    const loc=await getLocation();
+    state.loc=loc; saveState();
+    const target=gcj02ToWgs84(p.lng,p.lat);
+    const d=haversine(loc.lat,loc.lng,target.lat,target.lng);
+    if(d<=RADIUS){
+      state.stamps[p.id]=true; saveState();
+      toast(`已在 ${p.shop} 盖上印章 ✓`);
+      renderPoint(p.id);
+      if(state.stamps.every(Boolean)){ setTimeout(()=>{ location.hash="#/choose"; }, 600); }
+    }else{
+      btn.disabled=false; btn.textContent="📍 重新定位并盖章";
+      toast(`距离本站还有 ${fmtDist(d)}，请走近点位后再盖章`);
+      renderPoint(p.id);
+    }
+  }catch(err){
+    btn.disabled=false; btn.textContent="📍 定位并盖本站印章";
+    toast(err.message);
+    renderPoint(p.id, err.message);
+  }
+}
+
+function renderChoose(){
+  const all=state.stamps.every(Boolean);
+  const app=document.getElementById("app");
+  const cards=SPRITE_KEYS.map(key=>{
+    const s=SPRITES[key], sel=state.sprite===key;
+    const lock=all?"":" disabled";
+    return `
+    <div class="sprite-card ${sel?"sel":""}${lock}" data-key="${key}" ${all?`onclick="pickSprite('${key}')"`:''} role="button" aria-label="${s.name}">
+      <div class="sprite-avatar">${s.svg}</div>
+      <h3>${s.name}</h3>
+      <div class="s-title">${s.title}</div>
+      <div class="s-desc">${s.desc}</div>
+      <div class="check">✓ 已选择</div>
+    </div>`;
+  }).join("");
+
+  app.innerHTML=`
+    <button class="back" onclick="location.hash='#/home'">← 返回目录</button>
+    <div class="choose-head">
+      <h2>选择你的专属精灵</h2>
+      <p>${all?"三枚印章已集齐！挑一位陪伴你完成打卡旅程的精灵，生成专属海报。":"先完成三枚点位印章，再来挑选专属精灵。"}</p>
+    </div>
+
+    <div class="nick-wrap">
+      <label for="nickInput">你的昵称（选填，将显示在海报上）</label>
+      <input class="nick-input" id="nickInput" maxlength="12" placeholder="例如：小河游客" value="${state.nickname||""}" ${all?"":"disabled"}>
+    </div>
+
+    <div class="choose-grid">${cards}</div>
+
+    <div class="footer-actions">
+      <button class="btn btn-primary btn-block" id="genBtn" ${all?"":"disabled"}>${all?"生成我的打卡海报":"还差印章，集齐后生成海报"}</button>
+    </div>
+    <p class="note">昵称与精灵选择会保存在本机浏览器，便于下次继续查看海报。</p>
+  `;
+
+  const nick=document.getElementById("nickInput");
+  nick.addEventListener("input",e=>{
+    state.nickname=e.target.value.trim(); saveState();
+  });
+  document.getElementById("genBtn").addEventListener("click",()=>{
+    if(!all){ toast("还差印章，集齐后再生成完整海报"); return; }
+    if(!state.sprite){ toast("请先选择一位精灵"); return; }
+    location.hash="#/poster";
+  });
+}
+
+function pickSprite(key){ state.sprite=key; saveState(); renderChoose(); }
+
+function renderPoster(){
+  const all=state.stamps.every(Boolean);
+  if(!state.sprite){ location.hash="#/choose"; return; }
+  const s=SPRITES[state.sprite];
+  const nick=state.nickname||"小河直街游客";
+  const stamps=POINTS.map(p=>`
+    <div class="p-stamp">
+      <div class="stamp-circle">${state.stamps[p.id]?"✓":"·"}</div>
+      <small>${p.name}</small>
+    </div>`).join("");
+
+  const app=document.getElementById("app");
+  app.innerHTML=`
+    <button class="back" onclick="location.hash='#/choose'">← 重新选择精灵</button>
+    <div class="poster-wrap">
+      <div class="poster" id="posterCard">
+        <div class="p-brand">小河入屏 · 数字故事卡</div>
+        <div class="p-badge">${s.title}</div>
+        <div class="p-sprite-ring">${s.svg}</div>
+        <div class="p-nick">${nick}</div>
+        <div class="p-title">与 ${s.name} 一起完成打卡</div>
+        <div class="p-stamps">${stamps}</div>
+        ${all
+          ? `<div class="p-code"><img src="qrcode.png" alt="打卡小程序码"><p>集齐三章 · 到合作商户兑换福利（示意）</p></div>`
+          : `<div class="p-empty">还差 ${3-state.stamps.filter(Boolean).length} 枚印章，走近点位看完故事、就近盖章后，再来点亮完整海报。</div>`}
+        <div class="p-meta">
+          杭州 · 小河直街历史文化街区<br>
+          打卡日期：${todayStr()}
+        </div>
+        <div class="p-slogan">带着故事打卡 · 把小河的记忆带走</div>
+      </div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-primary btn-block" onclick="savePoster()">保存海报图片</button>
+      <button class="btn btn-ghost btn-block" onclick="sharePoster()">分享给好友</button>
+    </div>
+  `;
+}
+
+async function savePoster(){
+  const node=document.getElementById("posterCard");
+  if(!node){ return; }
+  if(!window.html2canvas){ toast("海报组件加载中，请稍后重试"); return; }
+  try{
+    const canvas=await html2canvas(node,{scale:2,backgroundColor:"#24443d",useCORS:true});
+    const a=document.createElement("a");
+    a.download="小河直街打卡海报.png";
+    a.href=canvas.toDataURL("image/png");
+    a.click();
+    toast("海报已保存");
+  }catch(e){ toast("保存失败，可长按海报截图保存"); }
+}
+
+function sharePoster(){
+  const s=SPRITES[state.sprite];
+  const text=`我在小河直街走完三个点位，和${s.name}一起完成了打卡！集齐数字故事卡印章，带着故事打卡～`;
+  if(navigator.share){ navigator.share({title:"小河入屏 · 数字故事卡", text}).catch(()=>{}); }
+  else{ toast("分享内容已复制（示意）"); if(navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{}); }
+}
+
+function renderReel(){
+  const app=document.getElementById("app");
+  const cards=REELS.map(r=>`
+    <div class="reel-card">
+      <div class="r-platform">${r.platform}</div>
+      <h3>${r.title}</h3>
+      <p>${r.desc}</p>
+      <a href="${r.url}" target="_blank" rel="noopener">在 ${r.platform.split(" ")[0]} 观看 ↗</a>
+    </div>`).join("");
+  app.innerHTML=`
+    <button class="back" onclick="location.hash='#/home'">← 返回目录</button>
+    <div class="choose-head"><h2>实拍影像</h2><p>公开实拍与参赛短片，用来校准画面；故事页的讲述以公开史料为准。</p></div>
+    <div class="reel-loading" id="reelLoading">影像加载中…</div>
+    <div class="list" style="margin-top:14px">${cards}</div>
+    <p class="reel-note">说明：它们是参照，不是替代。01 讲河与码头，02 讲住在这里的人，03 讲新业态。</p>
+  `;
+  const loadEl=document.getElementById("reelLoading");
+  if(loadEl){
+    Promise.all(Array.from(document.querySelectorAll(".reel-card a")).map(a=>{
+      return new Promise(res=>{ const img=new Image(); img.onload=img.onerror=res; setTimeout(res,1200); img.src=a.href; });
+    })).finally(()=>loadEl.classList.add("hide"));
+    setTimeout(()=>loadEl.classList.add("hide"), 800);
+  }
+}
+
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
